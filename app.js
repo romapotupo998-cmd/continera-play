@@ -870,3 +870,23 @@ function initChrome() {
 
 function updateClock(){const el=document.querySelector('.time');if(el)el.textContent=formatClock(new Date());}
 applySettings();setInterval(updateClock,15000);navigateFromHash();
+
+
+/* Continera Play — Fullscreen Mode */
+
+async function enableContineraFullscreen() {
+    try {
+        if (!document.fullscreenElement) {
+            await document.documentElement.requestFullscreen();
+        }
+    } catch (error) {
+        console.error('Continera Fullscreen:', error);
+    }
+}
+
+document.addEventListener('fullscreenchange', () => {
+    document.body.classList.toggle(
+        'fullscreen-mode',
+        Boolean(document.fullscreenElement)
+    );
+});
