@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#101419">
+    <title>Continera Play</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#101419">
+</head>
+<body>
+    <main class="home">
+        <img src="img/wallpapers/volvo_fh16.jpg" class="wallpaper" alt="">
+        <div class="wallpaper-shade"></div>
+
+        <aside class="dock" aria-label="Швидкий доступ">
+            <div class="status">
+                <span class="time">--:--</span>
+                <img src="svg/signal.svg" class="signal" alt="Мережа">
+                <span class="network">5G</span>
+                <img src="svg/battery-full.svg" class="battery" alt="Батарея">
+            </div>
+            <div class="dock-apps">
+                <a class="dock-item" href="#maps" aria-label="Карти"><img src="img/apps/map.png" alt=""></a>
+                <a class="dock-item" href="#music" aria-label="Музика"><img src="img/apps/music.png" alt=""></a>
+                <a class="dock-item" href="#phone" aria-label="Телефон"><img src="img/apps/phone.png" alt=""></a>
+            </div>
+            <div class="dock-bottom">
+                <button class="layout-button" aria-label="Панель"><img src="svg/layout-panel-left.svg" alt=""></button>
+            </div>
+        </aside>
+
+        <section class="app-area" aria-label="Програми">
+            <div class="app-grid">
+                <a class="app" href="#messages"><img src="img/apps/messages.png" alt=""><span>Повідомлення</span></a>
+                <a class="app" href="#calendar"><img src="img/apps/calendar.png" alt=""><span>Календар</span></a>
+                <a class="app" href="#weather"><img src="img/apps/weather.png" alt=""><span>Погода</span></a>
+                <a class="app" href="#spotify"><img src="img/apps/spotify.png" alt=""><span>Spotify</span></a>
+                <a class="app" href="#youtube"><img src="img/apps/youtube.png" alt=""><span>YouTube</span></a>
+                <a class="app" href="#youtube-music"><img src="img/apps/youtube_music.png" alt=""><span>YouTube Music</span></a>
+                <a class="app" href="#player"><img src="img/apps/player.png" alt=""><span>Плеєр</span></a>
+                <a class="app" href="#chrome"><img src="img/apps/chrome.png" alt=""><span>Chrome</span></a>
+                <a class="app" href="#settings"><img src="img/apps/settings.png" alt=""><span>Налаштування</span></a>
+            </div>
+            <div class="page-indicator" aria-label="Сторінка 1 з 2"><span class="active"></span><span></span></div>
+        </section>
+
+        <section class="app-screen" id="app-screen" aria-live="polite" hidden>
+            <header class="app-screen-header">
+                <h1 class="app-screen-title" id="app-screen-title">Програма</h1>
+            </header>
+            <div class="app-screen-content" id="app-screen-content"></div>
+        </section>
+    </main>
+    <script src="app.js"></script>
+    <script>
+if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js')
+            .then(registration => {
+                console.log('Continera Play PWA активовано:', registration.scope);
+            })
+            .catch(error => {
+                console.error('Помилка PWA:', error);
+            });
+    });
+}
+</script>
+</body>
+</html>
