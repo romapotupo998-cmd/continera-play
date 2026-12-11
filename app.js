@@ -1,3 +1,4 @@
+
 /* Continera Play — web shell. Original home screen, icons, wallpaper and dock are preserved. */
 const appNames = {
   maps: 'Карти', music: 'Музика', phone: 'Телефон', messages: 'Повідомлення',
@@ -57,7 +58,7 @@ function renderSettings() {
 }
 function settingsPage(page) {
   const s=getSettings();
-  if(page==='appearance') return `<button class="settings-back" data-settings-page="main">‹ Налаштування</button><div class="settings-heading"><small>ПЕРСОНАЛІЗАЦІЯ</small><h2>Вигляд</h2><p>Налаштуй зовнішній вигляд Continera Play.</p></div><div class="settings-group"><div class="settings-row static"><span class="settings-row-icon">◐</span><span><b>Колір Continera Play</b><small>Світлий або темний режим</small></span></div><div class="settings-choice"><button data-theme="light" class="${s.theme==='light'?'selected':''}"><span class="theme-preview light-preview">☀</span><b>Світлий</b></button><button data-theme="dark" class="${s.theme==='dark'?'selected':''}"><span class="theme-preview dark-preview">☾</span><b>Темний</b></button></div><div class="settings-row static"><span class="settings-row-icon">▧</span><span><b>Шпалери</b><small>Встанови власне зображення</small></span></div><div class="wallpaper-settings"><div class="wallpaper-preview" id="settings-wallpaper-preview"></div><label class="settings-action">Вибрати зображення<input type="file" id="wallpaper-file" accept="image/*"></label><button class="settings-secondary" id="wallpaper-reset">Відновити стандартні шпалери</button></div></div>`;
+  if(page==='appearance') return `<button class="settings-back" data-settings-page="main">‹ Налаштування</button><div class="settings-heading"><small>ПЕРСОНАЛІЗАЦІЯ</small><h2>Вигляд</h2><p>Налаштуй зовнішній вигляд Continera Play.</p></div><div class="settings-group"><div class="settings-row static"><span class="settings-row-icon">◐</span><span><b>Колір Continera Play</b><small>Світлий або темний режим</small></span></div><div class="settings-choice"><button data-theme="light" class="${s.theme==='light'?'selected':''}"><span class="theme-preview light-preview">☀</span><b>Світлий</b></button><button data-theme="dark" class="${s.theme==='dark'?'selected':''}"><span class="theme-preview dark-preview">☾</span><b>Темний</b></button></div><div class="settings-row static"><span class="settings-row-icon">▧</span><span><b>Шпалери</b><small>Встанови власне зображення</small></span></div><div class="wallpaper-settings"><div class="wallpaper-preview" id="settings-wallpaper-preview"></div><label class="settings-action">Вибрати зображення<input type="file" id="wallpaper-file" accept="image/*"></label><button class="settings-secondary" id="wallpaper-reset">Відновити стандартні шпалери</button></div><button class="settings-row" id="fullscreen-toggle" type="button" aria-pressed="false"><span class="settings-row-icon">⛶</span><span><b>Повноекранний режим</b><small id="fullscreen-status">Вимкнено</small></span><strong id="fullscreen-state">›</strong></button></div>`;
   if(page==='datetime') {
     const zones = typeof Intl.supportedValuesOf==='function' ? Intl.supportedValuesOf('timeZone') : ['Europe/Warsaw','Europe/Kyiv','Europe/London','America/New_York','Asia/Tokyo'];
     const options = ['local',...zones].map(z=>`<option value="${esc(z)}" ${s.timezone===z?'selected':''}>${z==='local'?'Автоматично (часовий пояс пристрою)':z}</option>`).join('');
@@ -94,6 +95,8 @@ function initSettings() {
         const wall = localLoad('cp-wallpaper', '');
         preview.style.backgroundImage = `url("${wall || 'img/wallpapers/volvo_fh16.jpg'}")`;
       }
+
+      updateFullscreenSettingsUI();
     }
     if (page === 'datetime') {
       const preview = root.querySelector('#settings-time-preview');
@@ -102,6 +105,14 @@ function initSettings() {
   };
 
   layout.addEventListener('click', e => {
+    const fullscreenButton = e.target.closest('#fullscreen-toggle');
+    if (fullscreenButton && layout.contains(fullscreenButton)) {
+      e.preventDefault();
+      e.stopPropagation();
+      toggleContineraFullscreen();
+      return;
+    }
+
     const nav = e.target.closest('[data-settings-page]');
     if (nav && layout.contains(nav)) {
       e.preventDefault();
@@ -874,19 +885,45 @@ applySettings();setInterval(updateClock,15000);navigateFromHash();
 
 /* Continera Play — Fullscreen Mode */
 
-async function enableContineraFullscreen() {
-    try {
-        if (!document.fullscreenElement) {
-            await document.documentElement.requestFullscreen();
-        }
-    } catch (error) {
-        console.error('Continera Fullscreen:', error);
+async function toggleContineraFullscreen() {
+  try {
+    if (document.fullscreenElement) {
+      await document.exitFullscreen();
+    } else {
+      await document.documentElement.requestFullscreen({
+        navigationUI: 'hide'
+      });
     }
+  } catch (error) {
+    console.error('Continera Fullscreen:', error);
+    alert('Не вдалося увімкнути повноекранний режим. Перевір підтримку браузера.');
+  }
+}
+
+function updateFullscreenSettingsUI() {
+  const active = Boolean(document.fullscreenElement);
+
+  const status = document.getElementById('fullscreen-status');
+  const state = document.getElementById('fullscreen-state');
+  const button = document.getElementById('fullscreen-toggle');
+
+  if (status) {
+    status.textContent = active ? 'Увімкнено' : 'Вимкнено';
+  }
+
+  if (state) {
+    state.textContent = active ? '✓' : '›';
+  }
+
+  if (button) {
+    button.setAttribute('aria-pressed', String(active));
+  }
 }
 
 document.addEventListener('fullscreenchange', () => {
-    document.body.classList.toggle(
-        'fullscreen-mode',
-        Boolean(document.fullscreenElement)
-    );
+  const active = Boolean(document.fullscreenElement);
+
+  document.body.classList.toggle('fullscreen-mode', active);
+
+  updateFullscreenSettingsUI();
 });
