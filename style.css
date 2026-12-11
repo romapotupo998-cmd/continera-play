@@ -3149,3 +3149,17 @@ html[data-theme="light"] .settings-field select {
         transition-duration: .01ms !important;
     }
 }
+
+/* Continera Play — fullscreen layout */
+
+html:fullscreen,
+html:fullscreen body {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+}
+
+html:fullscreen .home {
+    width: 100%;
+    height: 100%;
+}
